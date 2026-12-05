@@ -1,236 +1,285 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ring x-3D Engine | بنية 7S-Box</title>
-    <style>
-        :root {
-            --bg-dark: #0b0e14;
-            --card-bg: #151a24;
-            --border-color: #252e3f;
-            --accent: #00ffcc;
-            --gold: #ffd54f;
-            --text-main: #e6edf3;
-            --text-muted: #8b949e;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.7; padding-bottom: 50px; }
-        
-        /* الهيدر والشعار */
-        header {
-            text-align: center;
-            padding: 50px 20px 40px;
-            background: radial-gradient(circle at top, #162436 0%, var(--bg-dark) 75%);
-            border-bottom: 1px solid var(--border-color);
-        }
-        .badge-7s {
-            display: inline-block;
-            background: rgba(0, 255, 204, 0.1);
-            border: 1.5px solid var(--accent);
-            color: var(--accent);
-            padding: 6px 18px;
-            border-radius: 30px;
-            font-weight: bold;
-            font-size: 0.95rem;
-            letter-spacing: 1px;
-            margin-bottom: 16px;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
-        }
-        h1 { font-size: 2.4rem; color: #fff; margin-bottom: 12px; }
-        h1 span { color: var(--accent); }
-        .intro { max-width: 750px; margin: 0 auto; color: var(--text-muted); font-size: 1.05rem; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ring x-3D Engine | بنية 7S-Box</title>
+  <style>
+    :root {
+      --bg-dark: #0b0e14;
+      --card-bg: #151a24;
+      --border-color: #252e3f;
+      --accent: #00ffcc;
+      --gold: #ffd54f;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.7; padding-bottom: 50px; }
 
-        /* الحاوية الرئيسية */
-        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-        .section-title {
-            text-align: center;
-            font-size: 1.6rem;
-            color: var(--accent);
-            margin-bottom: 8px;
-        }
-        .section-sub {
-            text-align: center;
-            color: var(--text-muted);
-            margin-bottom: 30px;
-            font-size: 0.95rem;
-        }
+    /* الهيدر والشعار */
+    header {
+      text-align: center;
+      padding: 50px 20px 40px;
+      background: radial-gradient(circle at top, #162436 0%, var(--bg-dark) 75%);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .badge-7s {
+      display: inline-block;
+      background: rgba(0, 255, 204, 0.1);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+    }
+    h1 { font-size: 2.4rem; color: #fff; margin-bottom: 12px; }
+    h1 span { color: var(--accent); }
+    .intro { max-width: 750px; margin: 0 auto; color: var(--text-muted); font-size: 1.05rem; }
+    /* زر التحميل */
+    .download-btn {
+      display: inline-block;
+      margin-top: 24px;
+      background: linear-gradient(135deg, var(--accent), #00b894);
+      color: #0b0e14;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(0, 255, 204, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0, 255, 204, 0.5); }
+    .ver-note { display: block; margin-top: 8px; font-size: 0.85rem; color: var(--text-muted); }
 
-        /* شبكة البطاقات */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 24px;
-            transition: transform 0.2s, border-color 0.2s;
-            position: relative;
-        }
-        .card:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent);
-        }
-        .card-num {
-            position: absolute;
-            top: 18px;
-            left: 18px;
-            background: rgba(0, 255, 204, 0.12);
-            color: var(--accent);
-            font-weight: bold;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-        }
-        .card-sys-name {
-            font-family: monospace;
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: var(--accent);
-            margin-bottom: 6px;
-            direction: ltr;
-            text-align: right;
-        }
-        .card-title {
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #fff;
-            margin-bottom: 10px;
-        }
-        .card-desc {
-            color: var(--text-muted);
-            font-size: 0.93rem;
-        }
+    /* الحاوية الرئيسية وشبكة البطاقات */
+    .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+    .section-title { text-align: center; font-size: 1.6rem; color: var(--accent); margin-bottom: 8px; }
+    .section-sub { text-align: center; color: var(--text-muted); margin-bottom: 30px; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card-num {
+      position: absolute; top: 18px; left: 18px;
+      background: rgba(0, 255, 204, 0.12); color: var(--accent);
+      font-weight: bold; width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+    }
+    .card-sys-name {
+      font-family: monospace; font-size: 1.25rem; font-weight: bold;
+      color: var(--accent); margin-bottom: 6px; direction: ltr; text-align: right;
+    }
+    .card-title { font-size: 1.05rem; font-weight: bold; color: #fff; margin-bottom: 10px; }
+    .card-desc { color: var(--text-muted); font-size: 0.93rem; }
 
-        /* قسم الأنظمة الداعمة */
-        .support-section { margin-top: 55px; }
-        .support-title { color: var(--gold); text-align: center; font-size: 1.4rem; margin-bottom: 20px; }
-        .support-card { border-color: rgba(255, 213, 79, 0.3); }
-        .support-card:hover { border-color: var(--gold); }
-        .support-card .card-sys-name { color: var(--gold); }
+    /* سهم التوسيع والشرح المفصل */
+    .expand-btn {
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 14px; padding-top: 8px; border-top: 1px dashed var(--border-color);
+      color: var(--accent); font-size: 0.85rem; gap: 6px;
+    }
+    .support-card .expand-btn { color: var(--gold); }
+    .arrow-icon { transition: transform 0.3s ease; display: inline-block; font-weight: bold; }
+    .card.open .arrow-icon { transform: rotate(180deg); }
+    .card-details {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s ease, margin-top 0.35s ease;
+      color: #cbd5e1; font-size: 0.88rem;
+      background: rgba(0, 0, 0, 0.25); border-radius: 8px; padding: 0 12px;
+    }
+    .card.open .card-details { max-height: 300px; margin-top: 12px; padding: 12px; border: 1px solid var(--border-color); }
 
-        footer {
-            text-align: center;
-            margin-top: 60px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            border-top: 1px solid var(--border-color);
-            padding-top: 25px;
-        }
-    </style>
+    /* قسم الأنظمة الداعمة والتعليقات والتذييل */
+    .support-section { margin-top: 55px; }
+    .support-title { color: var(--gold); text-align: center; font-size: 1.4rem; margin-bottom: 20px; }
+    .support-card { border-color: rgba(255, 213, 79, 0.3); }
+    .support-card:hover { border-color: var(--gold); }
+    .support-card .card-sys-name { color: var(--gold); }
+    .comments-section {
+      margin-top: 60px; background: var(--card-bg);
+      border: 1px solid var(--border-color); border-radius: 16px; padding: 28px 20px;
+    }
+    .comments-title { text-align: center; color: var(--accent); font-size: 1.4rem; margin-bottom: 8px; }
+    .comments-sub { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+    footer {
+      text-align: center; margin-top: 60px; color: var(--text-muted);
+      font-size: 0.9rem; border-top: 1px solid var(--border-color); padding-top: 25px;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-    <div class="badge-7s">🧊 هوية المحرك: 7S-Box — سبعة أنظمة بصندوق واحد</div>
+  <header>
+    <div class="badge-7s">⚡ هوية المحرك: 7S-Box — سبعة أنظمة بصندوق واحد</div>
     <h1>محرك الألعاب <span>Ring x-3D</span></h1>
     <p class="intro">
-        محرك ألعاب ثلاثي الأبعاد متكامل صُنع بلغة Java وواجهة OpenGL ES 3.0 الأصلية بدون أي مكتبات خارجية.
-        مُهندس خصيصاً للوصول إلى أقصى درجات السرعة والخفة على الهواتف الضعيفة والمتوسطة عبر معمارية 7S-Box المبتكرة.
+      محرك ألعاب ثلاثي الأبعاد متكامل صُنع بلغة Java وواجهة OpenGL ES 3.0 الأصلية بدون أي مكتبات خارجية.
+      مُهندس خصيصاً للوصول إلى أقصى درجات السرعة والخفة على الهواتف الضعيفة والمتوسطة عبر معمارية 7S-Box المبتكرة.
     </p>
-</header>
+    <a href="https://github.com" class="download-btn">
+      📥 تحميل محرك Ring x-3D (APK)
+    </a>
+    <span class="ver-note">الإصدار التجريبي v1.0 | الحجم: 501 KB | أندرويد 6.0 فأحدث</span>
+  </header>
 
-<div class="container">
+  <div class="container">
     <h2 class="section-title">الأنظمة السبعة الأساسية (7S-Box)</h2>
     <p class="section-sub">البنية الهندسية المتكاملة التي تشغّل نواة المحرك</p>
 
     <div class="grid">
-        <div class="card">
-            <div class="card-num">1</div>
-            <div class="card-sys-name">ZeroM / VAT</div>
-            <div class="card-title">التحريك الهجين عبر الشيدر</div>
-            <p class="card-desc">
-                نظام مزدوج ينفذ التحريك داخل معالج الرسوميات (GPU)؛ يستخدم <strong>ZeroM</strong> المعادلات الموجية الخفيفة للمجسم الفردي، بينما يحرك <strong>VAT</strong> الحشود الكثيفة عبر الصور المبسطة بسرعة فائقة.
-            </p>
+      <div class="card">
+        <div class="card-num">1</div>
+        <div class="card-sys-name">ZeroM / VAT</div>
+        <div class="card-title">التحريك الهجين عبر الشيدر</div>
+        <p class="card-desc">
+          نظام مزدوج ينفذ التحريك داخل معالج الرسوميات (GPU)؛ يستخدم <strong>ZeroM</strong> المعادلات الموجية الخفيفة للمجسم الفردي، بينما يحرك <strong>VAT</strong> الحشود الكثيفة عبر الصور المبسطة بسرعة فائقة.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يلغي الحاجة لحساب مصفوفات العظام على المعالج المركزي (CPU)، ويخزن بيانات الحركة في إكساءات مضغوطة يقرأها شيدر الرؤوس مباشرة لتحريك آلاف المجسمات في رسمة واحدة (Instanced Draw).
         </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
+      <div class="card">
+        <div class="card-num">2</div>
+        <div class="card-sys-name">CzVM (Number ID + OpCodes + pRAM)</div>
+        <div class="card-title">آلة التنفيذ السريعة ومجمع التوكن الرقمي</div>
+        <p class="card-desc">
+          آلة افتراضية تترجم أوامر لغة <strong>Czscript</strong> إلى بايتكود <strong>OpCodes</strong> ومؤشرات ذاكرة مباشرة <strong>pRAM</strong> ونظام معرفات رقمية <strong>Number ID</strong> لتنفيذ فائق السرعة بدون استهلاك الذاكرة.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يحول أسماء المتغيرات والدوال والكائنات إلى أرقام صحيحة (Integers) أثناء الترجمة لتفادي مقارنة النصوص أثناء اللعب، مع مصفوفة ذاكرة ثابتة تمنع تدخل جامع القمامة (GC).
+        </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
 
-        <div class="card">
-            <div class="card-num">2</div>
-            <div class="card-sys-name">CzVM (Number ID + OpCodes + pRAM)</div>
-            <div class="card-title">آلة التنفيذ السريعة ومجمع التوكن الرقمي</div>
-            <p class="card-desc">
-                آلة افتراضية تترجم أوامر لغة <strong>Czscript</strong> إلى بايتكود <strong>OpCodes</strong> ومؤشرات ذاكرة مباشرة <strong>pRAM</strong> ونظام معرفات رقمية <strong>Number ID</strong> لتنفيذ فائق السرعة بدون استهلاك الذاكرة.
-            </p>
+      <div class="card">
+        <div class="card-num">3</div>
+        <div class="card-sys-name">Occlusion Culling</div>
+        <div class="card-title">نظام الحجب الذكي لما وراء الجدار</div>
+        <p class="card-desc">
+          يفحص المشهد رياضياً قبل الرسم ويحجب أي مجسم مخفي خلف الجدران أو المباني الكبيرة، مما يمنع إرساله للشاشة ويوفر طاقة المعالج وبطاقة الرسوميات.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يجمع بين الفحص الهرمي لمجال الرؤية (Frustum Culling) وحسابات الإسقاط الهندسي لحجب المجسمات المغطاة كلياً، مما يقلل عدد أوامر الرسم (Draw Calls) بنسبة كبيرة في المدن والمراحل المغلقة.
         </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
+      <div class="card">
+        <div class="card-num">4</div>
+        <div class="card-sys-name">ShockPass</div>
+        <div class="card-title">نظام التأثير الفيزيائي الديناميكي</div>
+        <p class="card-desc">
+          محرك تصادم وجاذبية يعتمد على شبكة مكانية فائقة السرعة بدون تخصيص ذاكرة، مع محاكاة انتقال موجات الصدمة والتأثير الفيزيائي عبر الأجسام الصلبة.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يقسم العالم إلى خلايا مكانية (Spatial Grid) لتقليص فحص التصادمات من المعقد إلى الفوري، ويدعم حسابات الارتداد والكتلة والانفجارات المتسلسلة بين الأجسام.
+        </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
 
-        <div class="card">
-            <div class="card-num">3</div>
-            <div class="card-sys-name">Occlusion Culling</div>
-            <div class="card-title">نظام الحجب الذكي لما وراء الجدار</div>
-            <p class="card-desc">
-                يفحص المشهد رياضياً قبل الرسم ويحجب أي مجسم مخفي خلف الجدران أو المباني الكبيرة، مما يمنع إرساله للشاشة ويوفر طاقة المعالج وبطاقة الرسوميات.
-            </p>
+      <div class="card">
+        <div class="card-num">5</div>
+        <div class="card-sys-name">ZAudio</div>
+        <div class="card-title">نظام الصوت السريع والمكاني</div>
+        <p class="card-desc">
+          محرك صوتي معزول بأولوية عتادية وخزانات ذاكرة مسبقة (Zero-Allocation) يضمن استجابة فورية للمؤثرات الصوتية مع تلاشي الصوت ديناميكياً حسب المسافة ثلاثية الأبعاد.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يعمل في خيط معالجة منفصل عالي الأولوية، ويحسب زاوية المستمع والمسافة بين مصدر الصوت والكاميرا لتوزيع الصوت بين السماعة اليمنى واليسرى تلقائياً.
         </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
+      <div class="card">
+        <div class="card-num">6</div>
+        <div class="card-sys-name">SBR</div>
+        <div class="card-title">نظام الظلال والإضاءة والارتداد الضوئي</div>
+        <p class="card-desc">
+          يدمج الظلال الحجمية الدقيقة مع الإضاءة النقطية الملونة وتقنية الارتداد الضوئي الذكي (Smart Bounce) التي تعكس ألوان الأسطح المضاءة لإضفاء واقعية بصرية بأقل تكلفة.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يحسب خرائط الظلال للشمس بدقة متكيفة، ويضيف إضاءة غير مباشرة تحاكي انعكاس الضوء من الأرض والجدران داخل شيدر البكسل بدون الحاجة لتتبع الأشعة الثقيل.
+        </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
 
-        <div class="card">
-            <div class="card-num">4</div>
-            <div class="card-sys-name">ShockPass</div>
-            <div class="card-title">نظام التأثير الفيزيائي الديناميكي</div>
-            <p class="card-desc">
-                محرك تصادم وجاذبية يعتمد على شبكة مكانية فائقة السرعة بدون تخصيص ذاكرة، مع محاكاة انتقال موجات الصدمة والتأثير الفيزيائي عبر الأجسام الصلبة.
-            </p>
+      <div class="card">
+        <div class="card-num">7</div>
+        <div class="card-sys-name">CPS</div>
+        <div class="card-title">نظام التصدير والتوقيع والملفات الثنائية</div>
+        <p class="card-desc">
+          منظومة متكاملة لضغط المشاهد والمجسمات والأصوات والسكريبت في ملفات ثنائية خاصة، وبناء وتوقيع ملفات الألعاب المستقلة (APK) مباشرة من الهاتف.
+        </p>
+        <div class="card-details">
+          التفاصيل التقنية: يحزم أصول اللعبة في صيغة ثنائية سريعة التحميل، ثم يدمجها داخل قالب التشغيل وينشئ ملفات التوقيع الرقمي (MANIFEST.MF و CERT.SF) ليكون ملف APK جاهزاً للتثبيت والمشاركة فوراً.
         </div>
-
-        <div class="card">
-            <div class="card-num">5</div>
-            <div class="card-sys-name">ZAudio</div>
-            <div class="card-title">نظام الصوت السريع والمكاني</div>
-            <p class="card-desc">
-                محرك صوتي معزول بأولوية عتادية وخزانات ذاكرة مسبقة (Zero-Allocation) يضمن استجابة فورية للمؤثرات الصوتية مع تلاشي الصوت ديناميكياً حسب المسافة ثلاثية الأبعاد.
-            </p>
-        </div>
-
-        <div class="card">
-            <div class="card-num">6</div>
-            <div class="card-sys-name">SBR</div>
-            <div class="card-title">نظام الظلال والإضاءة والارتداد الضوئي</div>
-            <p class="card-desc">
-                يدمج الظلال الحجمية الدقيقة مع الإضاءة النقطية الملونة وتقنية الارتداد الضوئي الذكي (Smart Bounce) التي تعكس ألوان الأسطح المضاءة لإضفاء واقعية بصرية بأقل تكلفة.
-            </p>
-        </div>
-
-        <div class="card">
-            <div class="card-num">7</div>
-            <div class="card-sys-name">CPS</div>
-            <div class="card-title">نظام التصدير والتوقيع والملفات الثنائية</div>
-            <p class="card-desc">
-                منظومة متكاملة لضغط المشاهد والمجسمات والأصوات والسكريبت في ملفات ثنائية خاصة، وبناء وتوقيع ملفات الألعاب المستقلة (APK) مباشرة من الهاتف.
-            </p>
-        </div>
+        <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+      </div>
     </div>
-
     <div class="support-section">
-        <h3 class="support-title">⚡ الأنظمة الداعمة لتسريع الأداء وتقليل الاستهلاك</h3>
-        <div class="grid">
-            <div class="card support-card">
-                <div class="card-sys-name">Q-Pack</div>
-                <div class="card-title">تجميع الإكساءات الديناميكي وضغط الرؤوس</div>
-                <p class="card-desc">
-                    يجمع صور اللعبة في أطلس ديناميكي واحد ويضغط بيانات رؤوس المجسمات لتقليل استهلاك ذاكرة الرسوميات (VRAM) بأكثر من 60%.
-                </p>
-            </div>
-
-            <div class="card support-card">
-                <div class="card-sys-name">CycleMem</div>
-                <div class="card-title">التحميل المتدرج للعوالم وتدوير الكائنات</div>
-                <p class="card-desc">
-                    يحمل ويلغي تحميل أجزاء العالم تلقائياً حول الكاميرا (Chunk Streaming)، ويعيد تدوير الكائنات في الذاكرة (Object Pooling) لمنع أي تقطيع أثناء اللعب.
-                </p>
-            </div>
+      <h3 class="support-title">الأنظمة الداعمة لتسريع الأداء وتقليل الاستهلاك</h3>
+      <div class="grid">
+        <div class="card support-card">
+          <div class="card-sys-name">Q-Pack</div>
+          <div class="card-title">تجميع الإكساءات الديناميكي وضغط الرؤوس</div>
+          <p class="card-desc">
+            يجمع صور اللعبة في أطلس ديناميكي واحد ويضغط بيانات رؤوس المجسمات لتقليل استهلاك ذاكرة الرسوميات (VRAM) بأكثر من 60%.
+          </p>
+          <div class="card-details">
+            التفاصيل التقنية: يدمج الخامات المتعددة لتقليل تبديل الإكساءات في OpenGL، ويضغط إحداثيات المجسمات والمتجهات العمودية إلى صيغ رقمية مدمجة توفر مساحة التخزين وسرعة النقل للبطاقة الرسومية.
+          </div>
+          <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
         </div>
+
+        <div class="card support-card">
+          <div class="card-sys-name">CycleMem</div>
+          <div class="card-title">التحميل المتدرج للعوالم وتدوير الكائنات</div>
+          <p class="card-desc">
+            يحمل ويلغي تحميل أجزاء العالم تلقائياً حول الكاميرا (Chunk Streaming)، ويعيد تدوير الكائنات في الذاكرة (Object Pooling) لمنع أي تقطيع أثناء اللعب.
+          </p>
+          <div class="card-details">
+            التفاصيل التقنية: يقسم الخرائط الكبيرة إلى مقاطع تُحمّل في الخلفية عند اقتراب اللاعب، ويعيد استخدام الطلقات والمؤثرات والكائنات المتكررة بدلاً من إنشائها وحذفها باستمرار.
+          </div>
+          <div class="expand-btn"><span>تفاصيل أكثر</span> <span class="arrow-icon">v</span></div>
+        </div>
+      </div>
     </div>
-</div>
 
-<footer>
+    <div class="comments-section">
+      <h3 class="comments-title">💬 آراء واقتراحات المطورين</h3>
+      <p class="comments-sub">شاركنا تجربتك، نصيحتك، أو الميزات التي تتمنى رؤيتها في التحديثات القادمة</p>
+      <script src="https://utteranc.es"
+              repo="be1fg5fg-lgtm/Ring-x-3D"
+              issue-term="pathname"
+              theme="github-dark"
+              crossorigin="anonymous"
+              async>
+      </script>
+    </div>
+  </div>
+
+  <footer>
     Ring x-3D Engine — 7S-Box Architecture &copy; 2026
-</footer>
+  </footer>
 
+  <script>
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('open');
+      });
+    });
+  </script>
 </body>
 </html>
